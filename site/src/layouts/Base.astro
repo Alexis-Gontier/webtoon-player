@@ -6,6 +6,7 @@ import '@fontsource/chakra-petch/600.css';
 import '@fontsource/chakra-petch/700.css';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import Analytics from '@vercel/analytics/astro';
 import Seo from '../components/Seo.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -72,5 +73,7 @@ const {
   <!-- Hors de <main> : son z-index ferait passer les éléments fixes du lecteur sous la barre. -->
   <slot name="overlay" />
   <Footer />
+  <!-- Vercel Web Analytics. Dans <body> : remplacé à chaque navigation ClientRouter, donc une page vue par page. -->
+  <Analytics />
 </body>
 </html>

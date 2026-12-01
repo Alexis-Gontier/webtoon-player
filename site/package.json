@@ -20,6 +20,7 @@
     "@astrojs/svelte": "9.0.1",
     "@fontsource/bebas-neue": "^5.3.0",
     "@fontsource/chakra-petch": "^5.3.0",
+    "@vercel/analytics": "^2.0.1",
     "astro": "7.3.8",
     "sirv": "3.0.2",
     "svelte": "5.57.2"
