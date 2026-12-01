@@ -166,6 +166,59 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
 .help dd { margin: 0; color: var(--muted); }
 .help kbd { background: var(--surface-3); }
 
+/* ---------- Signaler (retours des lecteurs) ---------- */
+.fb-btn {
+  position: fixed; right: 20px; bottom: 84px; z-index: 15; height: 40px; padding: 0 14px; border: 0; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 20px;
+  font: 600 14px var(--hud); color: var(--muted);
+  transition: background .2s, color .2s;
+  animation: rise .6s .35s var(--ease) both;
+}
+.fb-btn:hover { background: var(--surface-2); color: var(--text); }
+.fb-pick {
+  position: fixed; left: 50%; top: 12px; z-index: 30; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 32px); padding: 8px 8px 8px 20px;
+  display: flex; align-items: center; gap: 16px; background: var(--accent); color: var(--on-accent); border-radius: 28px;
+  font-weight: 700; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+}
+.fb-pick .end-btn { height: 40px; padding: 0 18px; font-size: 15px; }
+[data-picking] .strip img { cursor: crosshair; }
+
+.feedback {
+  width: min(520px, 100% - 32px); max-height: calc(100svh - 32px); padding: 28px 32px; border: 0; border-radius: 16px;
+  color: var(--text); background: var(--surface-2); box-shadow: 0 16px 48px rgba(0, 0, 0, .6);
+}
+.feedback::backdrop { background: rgb(0 0 0 / .6); }
+.feedback h2 { margin: 0 0 20px; font: 400 40px/1 var(--display); }
+.feedback form { display: grid; gap: 8px; }
+.fb-label { margin-top: 10px; font-weight: 600; }
+.fb-label small, .fb-kinds small { font-weight: 500; color: var(--muted); }
+.fb-kinds { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fb-kinds legend { margin: 0 0 8px; padding: 0; }
+.fb-kinds label {
+  display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  background: var(--surface-3); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow .2s;
+}
+.fb-kinds label.active { box-shadow: inset 0 0 0 2px var(--accent); }
+.fb-kinds label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.fb-kinds input { position: absolute; opacity: 0; pointer-events: none; }
+.fb-kinds small { font-size: 12px; line-height: 1.3; }
+.fb-spot { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted); }
+.fb-spot canvas { width: 100%; height: auto; aspect-ratio: 8 / 3; border-radius: 10px; background: var(--surface); }
+.fb-spot .end-btn { height: 40px; padding: 0 18px; font-size: 15px; margin-left: auto; background: var(--surface-3); }
+.feedback textarea, .feedback input:not([type="radio"]) {
+  width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; resize: vertical;
+  font: 500 16px/1.4 var(--hud); color: var(--text); background: var(--surface);
+}
+.feedback ::placeholder { color: #8a8a8a; }
+.fb-trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.fb-note { margin: 0 0 24px; color: var(--muted); }
+.fb-error { margin: 8px 0 0; color: #ff8fa8; }
+.fb-error a { color: var(--accent); }
+.fb-actions { margin-top: 16px; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.fb-actions .end-btn { height: 48px; padding: 0 24px; font-size: 16px; }
+.fb-actions .end-btn:disabled { opacity: .6; cursor: default; }
+
 /* ---------- Accueil ---------- */
 .hero { position: relative; isolation: isolate; padding: 88px 0 24px; }
 /* Fond : la cover du chapitre en cours, floutée, qui se fond dans la page (le dégradé ne sert que de fondu). */
@@ -280,6 +333,11 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   .seg { top: auto; right: auto; left: 50%; bottom: 16px; height: auto; transform: translateX(-50%); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
   [data-chrome="hidden"] .seg { transform: translateX(-50%) translateY(calc(100% + 24px)); }
   .page-hud { bottom: 76px; right: 12px; padding: 8px 12px; }
+  .fb-btn { bottom: 132px; right: 12px; width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .fb-btn span { display: none; }
+  .feedback { padding: 22px 18px; }
+  .fb-kinds { grid-template-columns: 1fr; }
+  .fb-kinds label { grid-template-columns: auto 1fr; align-items: baseline; gap: 10px; }
   [data-view="both"] .strip { column-gap: 4px; }
   .col-head { padding-left: 12px; }
   .hero { padding-top: 32px; }
