@@ -104,6 +104,11 @@ const jsonLd = [
         ? <a class="end-btn primary" href={chapterPath(next)}>Chapitre {next} ›</a>
         : <a class="end-btn" href={withBase('/#chapitres')}>Dernier chapitre disponible · Accueil</a>}
     </div>
+    <!-- Invite en fin de lecture : ouvre le parcours « Signaler » du lecteur (Feedback.svelte). -->
+    <p class="end-report">
+      Une bulle mal traduite, de l’anglais oublié, une page manquante ?{' '}
+      <button type="button" class="fb-link" data-feedback>Signaler un problème</button>
+    </p>
   </section>
   <Reader slot="overlay" client:only="svelte" chapter={n} {total} {prev} {next} {prefetch} />
 </Base>

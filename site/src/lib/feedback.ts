@@ -1,20 +1,39 @@
-// Retours des lecteurs : validation et mise en forme en issue GitHub.
+// Retours des lecteurs : motifs, validation et mise en forme en issue GitHub.
 // Partagé par le lecteur (navigateur) et la fonction Vercel api/feedback.ts : pas d’import Astro ici.
 
 export const REPO = 'Alexis-Gontier/webtoon-player';
 
 export const KINDS = {
-  traduction: { label: 'Traduction', hint: 'Sens, faute, texte qui déborde', labels: ['traduction', 'retour-lecteur'] },
-  clean: { label: 'Clean', hint: 'Anglais restant, bulle mal effacée, tache', labels: ['clean', 'retour-lecteur'] },
-  general: { label: 'Autre', hint: 'Le site, une idée, un mot', labels: ['retour-lecteur'] },
+  traduction: { label: 'Traduction', labels: ['traduction', 'retour-lecteur'] },
+  clean: { label: 'Clean et lettrage', labels: ['clean', 'retour-lecteur'] },
+  general: { label: 'Chapitre ou site', labels: ['retour-lecteur'] },
 } as const;
 export type Kind = keyof typeof KINDS;
 
-export const LIMITS = { message: 2000, proposal: 1000, contact: 80 } as const;
+// Motifs en un clic. pick : on désigne la bulle sur la planche. text : message requis
+// ('required'), message ou proposition ('either'), ou facultatif (motif + bulle suffisent).
+type Reason = { kind: Kind; label: string; pick: boolean; text?: 'required' | 'either'; labels?: readonly string[] };
+export const REASONS = {
+  sens: { kind: 'traduction', label: 'Contresens ou formulation', pick: true, text: 'either' },
+  faute: { kind: 'traduction', label: 'Faute ou typographie', pick: true },
+  oubli: { kind: 'traduction', label: 'Bulle non traduite', pick: true },
+  anglais: { kind: 'clean', label: 'Anglais encore visible', pick: true },
+  effacement: { kind: 'clean', label: 'Effacement raté, tache', pick: true },
+  lettrage: { kind: 'clean', label: 'Texte qui déborde ou illisible', pick: true },
+  pages: { kind: 'general', label: 'Page manquante, en double ou dans le désordre', pick: false },
+  image: { kind: 'general', label: 'Image cassée ou floue', pick: false },
+  site: { kind: 'general', label: 'Bug du site', pick: false, text: 'required', labels: ['bug', 'site'] },
+  autre: { kind: 'general', label: 'Idée ou autre message', pick: false, text: 'required' },
+} as const satisfies Record<string, Reason>;
+export type ReasonId = keyof typeof REASONS;
+const reasonOf = (id: ReasonId): Reason => REASONS[id];
+
+export const LIMITS = { message: 2000, proposal: 1000, contact: 80, ua: 200 } as const;
 // En dessous, l’envoi vient presque sûrement d’un robot (formulaire rempli d’un coup).
 export const MIN_ELAPSED_MS = 3000;
 
 export interface Feedback {
+  reason: ReasonId;
   kind: Kind;
   chapter: number;
   page: number | null;
@@ -27,10 +46,11 @@ export interface Feedback {
   contact: string;
   view: string;
   viewport: number;
+  ua: string;
 }
 
-// Charge utile envoyée par le lecteur : Feedback + champ piège + temps passé dans le formulaire.
-export type Payload = Feedback & { website: string; elapsed: number };
+// Charge utile envoyée par le lecteur (le type se déduit du motif) + champ piège + temps passé dans le formulaire.
+export type Payload = Omit<Feedback, 'kind'> & { website: string; elapsed: number };
 
 type Check = { ok: true; value: Feedback } | { ok: false; error: string };
 
@@ -40,13 +60,25 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slic
 // Planches du site seulement (même origine) : chapters_web/fr/chapter-231/004.webp ou chapters_fr/chapter-231/004.png.
 const IMAGE_PATH = /^\/(?:[\w-]+\/)*chapters_(?:web\/)?(?:en|fr)\/chapter-\d+\/[\w-]+\.(?:webp|png|jpe?g)$/;
 
+// Message manquant pour ce motif, ou null si le texte saisi suffit.
+export function missingText(id: ReasonId, message: string, proposal: string) {
+  const need = reasonOf(id).text;
+  if (need === 'required' && message.trim().length < 3) return 'Décris le problème en quelques mots.';
+  if (need === 'either' && message.trim().length < 3 && proposal.trim().length < 3) return 'Explique le problème ou propose une traduction.';
+  return null;
+}
+
 export function validate(raw: unknown): Check {
   if (typeof raw !== 'object' || raw === null) return { ok: false, error: 'Requête invalide.' };
   const r = raw as Record<string, unknown>;
-  if (typeof r.kind !== 'string' || !(r.kind in KINDS)) return { ok: false, error: 'Type de retour inconnu.' };
+  if (typeof r.reason !== 'string' || !Object.hasOwn(REASONS, r.reason)) return { ok: false, error: 'Motif inconnu.' };
+  const reason = r.reason as ReasonId;
+  const kind = reasonOf(reason).kind;
   if (!isInt(r.chapter, 1, 99999)) return { ok: false, error: 'Chapitre invalide.' };
   const message = text(r.message, LIMITS.message);
-  if (message.length < 3) return { ok: false, error: 'Décris le problème en quelques mots.' };
+  const proposal = kind === 'traduction' ? text(r.proposal, LIMITS.proposal) : '';
+  const missing = missingText(reason, message, proposal);
+  if (missing) return { ok: false, error: missing };
 
   const point = Array.isArray(r.point) && r.point.length === 2 && r.point.every(c => isInt(c, 0, 100000))
     ? [r.point[0], r.point[1]] as [number, number] : null;
@@ -57,17 +89,19 @@ export function validate(raw: unknown): Check {
   return {
     ok: true,
     value: {
-      kind: r.kind as Kind,
+      reason,
+      kind,
       chapter: r.chapter,
       page: isInt(r.page, 1, 9999) ? r.page : null,
       file: typeof r.file === 'string' && /^[\w-]{1,40}$/.test(r.file) ? r.file : null,
       point,
       images,
       message,
-      proposal: r.kind === 'traduction' ? text(r.proposal, LIMITS.proposal) : '',
+      proposal,
       contact: text(r.contact, LIMITS.contact).replace(/\s+/g, ' '),
       view: ['en', 'both', 'fr'].includes(r.view as string) ? (r.view as string) : '?',
       viewport: isInt(r.viewport, 1, 100000) ? r.viewport : 0,
+      ua: text(r.ua, LIMITS.ua).replace(/\s+/g, ' '),
     },
   };
 }
@@ -78,6 +112,8 @@ export function fenced(s: string) {
   const fence = '`'.repeat(Math.max(3, longest + 1));
   return `${fence}text\n${s}\n${fence}`;
 }
+// Texte court sur une ligne, en code : pas de @mention ni de lien.
+const code = (s: string) => `\`${s.replace(/`/g, "'")}\``;
 
 const oneLine = (s: string, max: number) => {
   const flat = s.replace(/\s+/g, ' ').trim();
@@ -90,37 +126,40 @@ export function where(f: Pick<Feedback, 'chapter' | 'page'>) {
 
 export function buildIssue(f: Feedback, site: string) {
   const origin = site.replace(/\/+$/, '');
+  const reason = reasonOf(f.reason);
   const lines = [
-    `**Type :** ${KINDS[f.kind].label}`,
+    `**Motif :** ${KINDS[f.kind].label} · ${reason.label}`,
     `**Emplacement :** [${where(f)}](${origin}/chapitre/${f.chapter}/)${f.file ? `, fichier \`${f.file}\`` : ''}`,
   ];
   if (f.point) lines.push(`**Endroit désigné :** \`{"point": [${f.point[0]}, ${f.point[1]}]}\``);
   if (f.images) lines.push(`**Planches :** [FR](${origin}${f.images.fr}) · [EN](${origin}${f.images.en})`);
   lines.push(`**Affichage :** ${f.view}${f.viewport ? `, ${f.viewport} px de large` : ''}`);
-  // En code : pas de @mention ni de lien.
-  if (f.contact) lines.push(`**Signé :** \`${f.contact.replace(/`/g, "'")}\``);
+  if (f.ua) lines.push(`**Navigateur :** ${code(f.ua)}`);
+  if (f.contact) lines.push(`**Signé :** ${code(f.contact)}`);
 
   const body = [
     lines.join('  \n'),
-    `### Description\n\n${fenced(f.message)}`,
+    f.message ? `### Description\n\n${fenced(f.message)}` : '',
     f.proposal ? `### Proposition\n\n${fenced(f.proposal)}` : '',
-    '<sub>Envoyé depuis le lecteur (formulaire « Signaler »).</sub>',
+    '<sub>Envoyé depuis le lecteur (bouton « Signaler »).</sub>',
   ].filter(Boolean).join('\n\n');
 
+  const detail = oneLine(f.message || f.proposal, 60);
   return {
-    title: `[${where(f)}] ${KINDS[f.kind].label} : ${oneLine(f.message, 60)}`,
+    title: `[${where(f)}] ${reason.label}${detail ? ` : ${detail}` : ''}`,
     body,
-    labels: [...KINDS[f.kind].labels],
+    labels: [...new Set([...KINDS[f.kind].labels, ...(reason.labels ?? [])])],
   };
 }
 
 // Repli sans serveur (GitHub Pages, panne, jeton absent) : formulaire GitHub pré-rempli.
-export function fallbackUrl(f: Pick<Feedback, 'kind' | 'chapter' | 'page' | 'message' | 'point'>) {
+export function fallbackUrl(f: Pick<Feedback, 'reason' | 'chapter' | 'page' | 'message' | 'point'>) {
   const base = `https://github.com/${REPO}`;
-  if (f.kind === 'general') return `${base}/discussions`;
+  const reason = reasonOf(f.reason);
+  if (reason.kind === 'general') return `${base}/discussions`;
   const params = new URLSearchParams({
     template: 'erreur-traduction.yml',
-    title: `[${where(f)}] ${KINDS[f.kind].label}`,
+    title: `[${where(f)}] ${reason.label}`,
     chapitre: f.page ? `${f.chapter}, page ${f.page}` : String(f.chapter),
     contexte: [f.message, f.point ? `Endroit : {"point": [${f.point[0]}, ${f.point[1]}]}` : ''].filter(Boolean).join('\n\n'),
   });
