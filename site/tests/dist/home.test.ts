@@ -13,6 +13,10 @@ describe('accueil, 404, robots', () => {
   it('JSON-LD ComicSeries', () => expect(home).toContain('"@type":"ComicSeries"'));
   it('synopsis vide non affiché', () => expect(home).not.toContain('class="synopsis"'));
   it('404 en noindex', () => expect(read('404.html')).toContain('content="noindex"'));
+  it('page confidentialité, liée depuis le pied de page', () => {
+    expect(read('confidentialite/index.html')).toContain('Vercel Web Analytics');
+    expect(home).toContain('href="/confidentialite/"');
+  });
   it('robots.txt pointe vers le sitemap', () =>
     expect(read('robots.txt')).toContain('Sitemap: https://player-fr.example/sitemap-index.xml'));
   it('sitemap généré, sans la 404', () => {

@@ -53,6 +53,13 @@ sur `main`. GitHub Actions (`.github/workflows/ci.yml`) vérifie types, tests, l
 pull request. Le build en ligne lit les planches dans `chapters_web/` : après un nouveau chapitre, lancer
 `make_viewer.py` puis `compress_pages.py` et committer `chapters_web/` et `site/public/thumbs/`.
 
+Bouton « Signaler » du lecteur (touche `S`) : la fonction Vercel `site/api/feedback.ts` transforme chaque
+retour (traduction, clean ou autre) en issue GitHub, labels `retour-lecteur` + `traduction` ou `clean`, avec
+la page et le point désigné au format `{"point": [x, y]}` des fichiers de `translations/`. Elle a besoin
+de la variable d’environnement Vercel `FEEDBACK_GITHUB_TOKEN` : jeton fine-grained limité à ce dépôt,
+permission « Issues : Read and write ». Sans elle (ou hors Vercel), le lecteur propose un formulaire GitHub
+pré-rempli.
+
 ## Contribuer
 
 Corrections de traduction, bugs du site ou du moteur : voir [CONTRIBUTING.md](CONTRIBUTING.md). Les questions

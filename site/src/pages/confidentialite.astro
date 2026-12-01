@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/urls';
+import { REPO } from '../lib/feedback';
+---
+<Base title="Confidentialité — Player VF" description="Ce que le site Player VF enregistre : aucun cookie, des préférences gardées dans ton navigateur, une mesure d’audience anonyme et des signalements publics sur GitHub.">
+  <article class="legal">
+    <nav class="crumbs" aria-label="Fil d’Ariane"><a href={withBase('/')}>Accueil</a> › <span aria-current="page">Confidentialité</span></nav>
+    <div class="tag">// CONFIDENTIALITÉ</div>
+    <h1>Ce que le site enregistre</h1>
+    <p class="lead-in">En bref : aucun cookie, aucune publicité, aucun compte. Rien ne sert à te suivre d’un site à l’autre.</p>
+
+    <h2>Sur ton appareil</h2>
+    <p>
+      Le lecteur garde dans le stockage local de ton navigateur (<code>localStorage</code>) le mode d’affichage
+      (EN, EN | FR, FR), l’affichage du compteur et des aperçus, ta position dans chaque chapitre et les chapitres lus.
+      Ces données restent sur ton appareil et ne sont jamais envoyées. Tu peux les effacer en supprimant les données du site
+      dans ton navigateur.
+    </p>
+
+    <h2>Mesure d’audience</h2>
+    <p>
+      Le site utilise <a href="https://vercel.com/docs/analytics/privacy-policy" rel="noopener">Vercel Web Analytics</a>,
+      sans cookie : pages vues, pays, navigateur, système, type d’appareil et site d’origine. Aucun identifiant persistant
+      n’est créé ; les visites sont regroupées par une empreinte anonyme renouvelée chaque jour. Ces chiffres servent
+      seulement à savoir quels chapitres sont lus.
+    </p>
+
+    <h2>Signalements</h2>
+    <p>
+      Le bouton « Signaler un problème » crée une issue <strong>publique</strong> sur le{' '}
+      <a href={`https://github.com/${REPO}/issues`} rel="noopener">dépôt GitHub du projet</a>. Elle contient le motif,
+      le chapitre, la page et l’endroit désigné, ton texte, ton pseudo si tu en donnes un, ton navigateur (user agent) et la
+      largeur de ton écran. N’y mets rien de personnel.
+    </p>
+    <p>
+      Ton adresse IP sert uniquement à limiter les envois en rafale ; le site ne la conserve pas et ne la transmet pas
+      à GitHub. Pour faire retirer un signalement, demande-le dans les{' '}
+      <a href={`https://github.com/${REPO}/discussions`} rel="noopener">Discussions du dépôt</a>.
+    </p>
+
+    <h2>Hébergement</h2>
+    <p>
+      Le site est hébergé par Vercel, qui tient des journaux techniques (dont l’adresse IP) pour faire fonctionner et
+      protéger le service, selon sa <a href="https://vercel.com/legal/privacy-policy" rel="noopener">politique de confidentialité</a>.
+      Les polices sont servies par le site lui-même.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+      Une question sur tes données : écris dans les{' '}
+      <a href={`https://github.com/${REPO}/discussions`} rel="noopener">Discussions du dépôt</a>.
+    </p>
+  </article>
+</Base>

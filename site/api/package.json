@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Fonctions Vercel du site. Sans dépendance : son package-lock.json fait faire à Vercel un npm install vide ici, au lieu de réinstaller tout site/ avec son pnpm intégré (trop ancien pour le lockfile pnpm 11)."
+}

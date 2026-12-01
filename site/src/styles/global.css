@@ -155,6 +155,19 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
 .site-footer { padding: 160px var(--gutter) 56px; color: var(--muted); font-size: 15px; }
 .footer-name { font: 400 clamp(120px, 20vw, 260px)/.8 var(--display); color: var(--surface-2); margin-bottom: 24px; }
 .site-footer p { margin: 0; max-width: 60ch; }
+.site-footer .footer-links { margin-top: 12px; }
+.footer-links a { color: var(--text); }
+
+/* ---------- Page texte (confidentialité) ---------- */
+.legal { width: min(690px, 100% - 32px); margin: 28px auto 0; }
+.legal .crumbs { width: auto; margin: 0 0 36px; }
+.legal .tag { font: 600 15px var(--hud); color: var(--accent); }
+.legal h1 { margin: 4px 0 16px; font: 400 clamp(56px, 9vw, 88px)/.92 var(--display); }
+.legal h2 { margin: 40px 0 8px; font: 400 32px/1 var(--display); letter-spacing: .02em; }
+.legal p { margin: 0 0 12px; color: var(--muted); line-height: 1.65; }
+.legal .lead-in { font-size: 18px; color: var(--text); }
+.legal a { color: var(--accent); }
+.legal code { font-size: 14px; color: var(--text); }
 
 .help {
   position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40;
@@ -165,6 +178,79 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
 .help dl { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; margin: 0 0 24px; }
 .help dd { margin: 0; color: var(--muted); }
 .help kbd { background: var(--surface-3); }
+
+/* ---------- Signaler (retours des lecteurs) ---------- */
+/* Pastille discrète, icône seule (nom accessible et infobulle portés par le bouton). */
+.fb-btn {
+  position: fixed; right: 20px; bottom: 84px; z-index: 15; width: 44px; height: 44px; padding: 0; border: 0; cursor: pointer;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--surface-3);
+  font: 600 14px var(--hud); color: var(--muted);
+  transition: background .2s, color .2s, box-shadow .2s;
+  animation: rise .6s .35s var(--ease) both;
+}
+.fb-btn svg { color: var(--accent); }
+.fb-btn:hover { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--accent); }
+.fb-pick {
+  position: fixed; left: 50%; top: 12px; z-index: 30; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 32px); padding: 8px 8px 8px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; background: var(--accent); color: var(--on-accent); border-radius: 28px;
+  font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+}
+.fb-pick-actions { display: flex; gap: 6px; }
+.fb-pick .end-btn { height: 40px; padding: 0 16px; font-size: 15px; }
+[data-picking] .strip img { cursor: crosshair; }
+[data-picking] .fb-btn { display: none; }
+.fb-link {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: 600 15px var(--hud); color: var(--accent); text-decoration: underline; text-underline-offset: 3px;
+}
+.fb-link:hover { color: var(--accent-hover); }
+.end-report { margin: 40px 0 0; color: var(--muted); }
+
+.feedback {
+  width: min(520px, 100% - 32px); max-height: calc(100svh - 32px); padding: 28px 32px; border: 0; border-radius: 16px;
+  color: var(--text); background: var(--surface-2); box-shadow: 0 16px 48px rgba(0, 0, 0, .6);
+}
+.feedback::backdrop { background: rgb(0 0 0 / .6); }
+.feedback h2 { margin: 0 0 20px; font: 400 40px/1 var(--display); }
+.feedback form { display: grid; gap: 8px; }
+.fb-label { margin-top: 10px; font-weight: 600; }
+.fb-label small { font-weight: 500; color: var(--muted); }
+.fb-group + .fb-group { margin-top: 18px; }
+.fb-group h3 { margin: 0 0 8px; font: 600 13px var(--hud); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.fb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-chip {
+  min-height: 40px; padding: 8px 14px; border: 0; border-radius: 20px; cursor: pointer; text-align: left;
+  font: 500 15px/1.25 var(--hud); color: var(--text); background: var(--surface-3);
+  transition: background .2s, color .2s, transform .15s var(--ease);
+}
+.fb-chip:hover { background: #3a3a3a; }
+.fb-chip:active { transform: scale(.97); }
+.fb-chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.fb-reason {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; border-radius: 12px; background: var(--surface-3); font-weight: 600;
+}
+.fb-reason small { display: block; font: 600 12px var(--hud); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.fb-spot { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; color: var(--muted); }
+.fb-spot canvas { width: 100%; height: auto; aspect-ratio: 8 / 3; border-radius: 10px; background: var(--surface); }
+.fb-where { margin: 6px 0 0; }
+.feedback textarea, .feedback input:not([type="radio"]) {
+  width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; resize: vertical;
+  font: 500 16px/1.4 var(--hud); color: var(--text); background: var(--surface);
+}
+.feedback ::placeholder { color: #8a8a8a; }
+.fb-trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.fb-note { margin: 0 0 24px; color: var(--muted); }
+.fb-privacy { margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.fb-privacy b { color: var(--text); font-weight: 600; }
+.fb-privacy a { color: var(--accent); }
+.fb-error { margin: 8px 0 0; color: #ff8fa8; }
+.fb-error a { color: var(--accent); }
+.fb-actions { margin-top: 16px; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.fb-actions .end-btn { height: 48px; padding: 0 24px; font-size: 16px; }
+.fb-actions .end-btn:disabled { opacity: .6; cursor: default; }
 
 /* ---------- Accueil ---------- */
 .hero { position: relative; isolation: isolate; padding: 88px 0 24px; }
@@ -280,6 +366,10 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   .seg { top: auto; right: auto; left: 50%; bottom: 16px; height: auto; transform: translateX(-50%); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
   [data-chrome="hidden"] .seg { transform: translateX(-50%) translateY(calc(100% + 24px)); }
   .page-hud { bottom: 76px; right: 12px; padding: 8px 12px; }
+  .fb-btn { bottom: 132px; right: 12px; }
+  .feedback { padding: 22px 18px; }
+  .feedback h2 { font-size: 34px; }
+  .fb-pick { border-radius: 20px; padding: 10px 10px 10px 16px; }
   [data-view="both"] .strip { column-gap: 4px; }
   .col-head { padding-left: 12px; }
   .hero { padding-top: 32px; }
