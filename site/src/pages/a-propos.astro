@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+import { getChapters } from '../lib/chapters';
+import { absolute, chapterPath, withBase } from '../lib/urls';
+import { REPO } from '../lib/feedback';
+
+const chapters = await getChapters();
+const first = chapters[0].n, last = chapters.at(-1)!.n;
+const site = Astro.site!;
+const { series } = SITE;
+const credits = series.authors.map(a => `${a.role.toLowerCase()} ${a.name}`).join(', ');
+// Version française officielle : arrêtée à l’épisode 224 (28 juillet 2025), relevé le 13/12/2026.
+const OFFICIAL_FR = 'https://www.webtoons.com/fr/fantasy/player/list?title_no=2985';
+const repoUrl = `https://github.com/${REPO}`;
+
+// Une seule source pour la FAQ affichée et son JSON-LD (réponses en texte brut, sans lien).
+const faq = [
+  {
+    q: `Pourquoi la traduction commence-t-elle au chapitre ${first} ?`,
+    a: `La version française officielle sur WEBTOON s’arrête à l’épisode 224, publié en juillet 2025. Ce site traduit la suite à partir de la version anglaise : chapitres ${first} à ${last}. Pour les épisodes 1 à 224, lis la version officielle.`,
+  },
+  {
+    q: 'Est-ce une traduction officielle ?',
+    a: `Non. C’est une traduction amateur, faite pour une lecture personnelle et sans publicité. « Player » appartient à ses auteurs (${credits}) et à ${series.publisher}.`,
+  },
+  {
+    q: 'Comment lire en anglais, en français ou les deux ?',
+    a: 'Sur une page de chapitre, le sélecteur en bas de l’écran affiche l’anglais seul, les deux versions côte à côte ou le français seul (touches 1, 2 et 3). Les flèches gauche et droite passent au chapitre précédent ou suivant.',
+  },
+  {
+    q: 'J’ai repéré une erreur, comment la signaler ?',
+    a: 'Sur chaque page de chapitre, le bouton « Signaler un problème » (touche S) permet de désigner la bulle concernée. Le signalement devient une issue publique sur le dépôt GitHub du projet.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'À propos de Player VF',
+    url: absolute(withBase('/a-propos/'), site),
+    inLanguage: 'fr',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: absolute(withBase('/'), site) },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+];
+---
+<Base title="À propos — Player VF, traduction amateur du manhwa" description={`Qui traduit Player en VF et comment : traduction amateur assistée par IA des chapitres ${first} à ${last}, à la suite de la version officielle arrêtée à l’épisode 224.`} {jsonLd}>
+  <article class="legal">
+    <nav class="crumbs" aria-label="Fil d’Ariane"><a href={withBase('/')}>Accueil</a> › <span aria-current="page">À propos</span></nav>
+    <div class="tag">// À PROPOS</div>
+    <h1>Player en VF</h1>
+    <p class="lead-in">
+      Traduction française amateur du manhwa <span translate="no">Player</span> (<span lang="ko" translate="no">{series.originalTitle}</span>),{' '}
+      {credits}, publié par {series.publisher}. Le site propose les chapitres {first} à {last}, la suite de la version
+      française officielle.
+    </p>
+
+    <h2>Comment c’est fait</h2>
+    <p>
+      Le texte anglais de chaque planche est repéré par reconnaissance de caractères, puis effacé bulle par bulle.
+      La traduction est faite avec l’aide d’une IA, et le texte français est relettré avec des polices proches du
+      lettrage d’origine. Chaque chapitre se lit en français seul ou à côté de la version anglaise.
+    </p>
+    <p>
+      Les outils, les traductions et le code du site sont publics sur le{' '}
+      <a href={repoUrl} rel="noopener">dépôt GitHub du projet</a>.
+    </p>
+
+    <h2>Questions fréquentes</h2>
+    {faq.map(({ q, a }, i) => (
+      <>
+        <h3>{q}</h3>
+        <p>
+          {a}
+          {i === 0 && <> <a href={OFFICIAL_FR} rel="noopener">Player sur WEBTOON</a> · <a href={chapterPath(first)}>Lire le chapitre {first}</a></>}
+          {i === 3 && <> Pour une question plus générale : les <a href={`${repoUrl}/discussions`} rel="noopener">Discussions du dépôt</a>.</>}
+        </p>
+      </>
+    ))}
+  </article>
+</Base>
