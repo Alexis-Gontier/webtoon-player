@@ -50,3 +50,20 @@ describe('données structurées et fichiers pour les robots', () => {
     expect(llms).toContain('https://player-fr.example/chapitre/225/');
   });
 });
+
+describe('page À propos', () => {
+  const page = html('a-propos/index.html');
+  it('titre, h1, lien vers la version officielle et le dépôt', () => {
+    expect(page).toContain('<h1>Player en VF</h1>');
+    expect(page).toContain('href="https://www.webtoons.com/fr/fantasy/player/list?title_no=2985"');
+    expect(page).toContain('href="https://github.com/Alexis-Gontier/webtoon-player"');
+  });
+  it('JSON-LD AboutPage et FAQPage', () => {
+    expect(page).toContain('"@type":"AboutPage"');
+    expect(page).toContain('"@type":"FAQPage"');
+  });
+  it('liée depuis le pied de page et présente dans le sitemap', () => {
+    expect(html('index.html')).toContain('href="/a-propos/"');
+    expect(html('sitemap-0.xml')).toContain('https://player-fr.example/a-propos/');
+  });
+});
