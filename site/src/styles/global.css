@@ -23,6 +23,7 @@ html { scroll-behavior: auto; scroll-padding-top: calc(var(--bar-h) + 16px); col
 body { margin: 0; min-height: 100svh; color: var(--text); background: var(--bg); font: 500 16px/1.5 var(--hud); }
 a { color: inherit; }
 a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button, [role="button"] { -webkit-user-select: none; user-select: none; }
 h1, h2 { text-wrap: balance; }
 img { max-width: 100%; }
 
@@ -46,7 +47,6 @@ img { max-width: 100%; }
   font: 600 16px var(--hud); color: var(--text); border-radius: 20px;
   transition: background .2s, color .2s;
 }
-.nav-link:hover { background: var(--surface-2); }
 /* Sur l’accueil, le texte du lien s’aligne sur le bord du cadre. */
 .site-nav > .nav-link:only-child { margin-right: -12px; }
 
@@ -57,7 +57,6 @@ img { max-width: 100%; }
   transition: background .2s, color .2s, transform .15s var(--ease);
 }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; font-size: 20px; display: grid; place-items: center; }
-.icon-btn:hover:not([aria-disabled="true"]), .end-btn:hover { background: var(--surface-3); }
 .icon-btn:active:not([aria-disabled="true"]), .end-btn:active, .seg button:active { transform: scale(.96); }
 .icon-btn[aria-disabled="true"] { opacity: .3; cursor: default; }
 .end-btn {
@@ -65,7 +64,6 @@ img { max-width: 100%; }
   height: 56px; padding: 0 30px; border-radius: 28px; font-size: 17px;
 }
 .end-btn.primary { background: var(--accent); color: var(--on-accent); font-weight: 700; }
-.end-btn.primary:hover { background: var(--accent-hover); }
 
 /* Hors de la barre : un élément fixe y serait coupé par la transformation de la barre cachée. */
 .seg {
@@ -74,7 +72,6 @@ img { max-width: 100%; }
   transition: transform .3s var(--ease);
 }
 .seg button { height: 32px; padding: 0 14px; white-space: nowrap; border-radius: 16px; background: transparent; color: var(--muted); font-size: 14px; }
-.seg button:hover { color: var(--text); }
 .seg button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -107,7 +104,6 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   font: 600 13px var(--hud); color: var(--muted);
   transition: background .2s, color .2s;
 }
-.page-hud:hover { background: var(--surface-2); color: var(--text); }
 .hud-text { display: flex; align-items: baseline; gap: 8px; }
 /* Masqué : simple pastille pour le rouvrir. */
 .page-hud.collapsed { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; }
@@ -127,12 +123,11 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 /* backwards et non both : un both figerait transform: none et empêcherait la barre de se cacher. */
 .bar { animation: rise .5s var(--ease) backwards; }
-.hero-info > *, .cover, .title-card { animation: rise .6s var(--ease) both; }
+.hero-info > *, .cover { animation: rise .6s var(--ease) both; }
 .hero-info > :nth-child(2) { animation-delay: .06s; }
 .hero-info > :nth-child(3) { animation-delay: .12s; }
 .hero-info > :nth-child(4) { animation-delay: .18s; }
 .hero-info > :nth-child(n + 5) { animation-delay: .24s; }
-.strip { animation: rise .7s .12s var(--ease) both; }
 .page-hud { animation: rise .6s .3s var(--ease) both; }
 
 /* ---------- Ajouts du site ---------- */
@@ -148,7 +143,6 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
 .crumbs { width: min(690px, 100% - 32px); margin: 28px auto 0; font-size: 15px; color: var(--muted); }
 [data-view="both"] .crumbs, :root:not([data-view]) .crumbs { width: min(1100px, 100% - 32px); }
 .crumbs a { color: var(--accent); text-decoration: none; }
-.crumbs a:hover { text-decoration: underline; }
 .view-label { display: none; }
 [data-view="en"] .view-label[data-for="en"], [data-view="both"] .view-label[data-for="both"], [data-view="fr"] .view-label[data-for="fr"] { display: inline; }
 
@@ -191,7 +185,6 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   animation: rise .6s .35s var(--ease) both;
 }
 .fb-btn svg { color: var(--accent); }
-.fb-btn:hover { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--accent); }
 .fb-pick {
   position: fixed; left: 50%; top: 12px; z-index: 30; transform: translateX(-50%);
   width: max-content; max-width: calc(100% - 32px); padding: 8px 8px 8px 20px;
@@ -206,7 +199,6 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   padding: 0; border: 0; background: none; cursor: pointer;
   font: 600 15px var(--hud); color: var(--accent); text-decoration: underline; text-underline-offset: 3px;
 }
-.fb-link:hover { color: var(--accent-hover); }
 .end-report { margin: 40px 0 0; color: var(--muted); }
 
 .feedback {
@@ -226,7 +218,6 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   font: 500 15px/1.25 var(--hud); color: var(--text); background: var(--surface-3);
   transition: background .2s, color .2s, transform .15s var(--ease);
 }
-.fb-chip:hover { background: #3a3a3a; }
 .fb-chip:active { transform: scale(.97); }
 .fb-chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .fb-reason {
@@ -259,7 +250,8 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
 .hero-backdrop { position: absolute; inset: 0 0 auto; height: 560px; z-index: -1; overflow: hidden; }
 .hero-backdrop img { width: 100%; height: 100%; object-fit: cover; filter: blur(48px) saturate(1.2); opacity: .5; transform: scale(1.2); }
 .hero-backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(18 18 18 / 0) 25%, var(--bg)); }
-.hero-inner { width: min(1100px, 100% - 32px); margin: 0 auto; display: grid; grid-template-columns: 340px 1fr; gap: 56px; align-items: start; }
+/* 372 px : la cover (ratio 0,69) a la hauteur du bloc de texte, de « PLAYER » aux compteurs. */
+.hero-inner { width: min(1100px, 100% - 32px); margin: 0 auto; display: grid; grid-template-columns: 372px 1fr; gap: 56px; align-items: start; }
 .cover .thumb { border-radius: 12px; }
 .cover img { width: 100%; height: auto; display: block; }
 .hero h1 { margin: 0 0 22px; font: 400 clamp(112px, 34vw, 168px)/.84 var(--display); }
@@ -267,6 +259,7 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
 .synopsis, .authors { max-width: 60ch; margin: -12px 0 28px; line-height: 1.6; color: var(--muted); }
 /* Un nom ne se coupe pas à son trait d’union (« Oh Hyeon-jun »). */
 .authors b { color: var(--text); font-weight: 600; white-space: nowrap; }
+.authors [lang="ko"] { white-space: nowrap; }
 .reading { max-width: 480px; margin-bottom: 28px; }
 .reading-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 15px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .reading-head b { color: var(--text); font-weight: 600; }
@@ -290,7 +283,7 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px; cursor: pointer;
   border: 0; background: none; color: var(--muted); font: 600 15px var(--hud); transition: color .2s;
 }
-.switch:hover, .switch[aria-pressed="true"] { color: var(--text); }
+.switch[aria-pressed="true"] { color: var(--text); }
 .switch-track { position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px; background: var(--surface-3); transition: background .2s; }
 .switch-track::after {
   content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
@@ -308,7 +301,6 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   flex: 1; display: flex; align-items: center; gap: 12px; height: 52px; margin: 0; padding: 0 20px;
   border-radius: 26px; background: var(--surface); color: var(--muted); transition: background .2s;
 }
-.search:hover { background: var(--surface-2); }
 /* Le contour de focus entoure tout le champ, pas seulement la zone de saisie. */
 .search:focus-within { background: var(--surface-2); outline: 2px solid var(--accent); outline-offset: 2px; }
 .search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; color: var(--text); font: 500 16px var(--hud); }
@@ -317,7 +309,6 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border: 0; border-radius: 26px;
   cursor: pointer; background: var(--surface-2); color: var(--text); font: 600 16px var(--hud); transition: background .2s;
 }
-.sort-btn:hover { background: var(--surface-3); }
 .no-result { margin: 0 0 24px; color: var(--muted); }
 
 /* Aperçus masqués : chapitres non lus floutés (les lus ne divulgâchent plus rien). */
@@ -333,7 +324,7 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   display: grid; grid-template-columns: 136px 1fr auto; align-items: center; gap: 18px; min-height: 104px;
   padding: 12px 16px 12px 12px; text-decoration: none; border-radius: 12px; background: var(--surface); transition: background .2s;
 }
-.card:hover, .card[data-status="progress"] { background: var(--surface-2); }
+.card[data-status="progress"] { background: var(--surface-2); }
 .card .thumb { aspect-ratio: 136 / 80; }
 .card img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 30%; }
 /* Place libre pour la bascule lu / non lu, posée par-dessus la ligne. */
@@ -349,13 +340,31 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   display: grid; place-items: center; cursor: pointer; background: var(--surface-3); color: var(--muted);
   transition: background .2s, color .2s, scale .15s var(--ease);
 }
-.read-toggle:hover { background: #3a3a3a; color: var(--text); }
 .read-toggle:active { scale: .92; }
 .read-toggle[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.read-toggle[aria-pressed="true"]:hover { background: var(--accent-hover); }
+
+/* ---------- Survol ---------- */
+/* Souris seulement : au doigt, :hover reste collé après un tap. Le retour au toucher passe par :active. */
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover { background: var(--surface-2); }
+  .icon-btn:hover:not([aria-disabled="true"]), .end-btn:hover { background: var(--surface-3); }
+  .end-btn.primary:hover { background: var(--accent-hover); }
+  .seg button:hover { color: var(--text); }
+  .page-hud:hover { background: var(--surface-2); color: var(--text); }
+  .crumbs a:hover { text-decoration: underline; }
+  .fb-btn:hover { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--accent); }
+  .fb-link:hover { color: var(--accent-hover); }
+  .fb-chip:hover { background: #3a3a3a; }
+  .switch:hover { color: var(--text); }
+  .search:hover { background: var(--surface-2); }
+  .sort-btn:hover { background: var(--surface-3); }
+  .card:hover { background: var(--surface-2); }
+  .read-toggle:hover { background: #3a3a3a; color: var(--text); }
+  .read-toggle[aria-pressed="true"]:hover { background: var(--accent-hover); color: var(--on-accent); }
+}
 
 @media (max-width: 999px) {
-  .hero-inner { grid-template-columns: 260px 1fr; gap: 40px; }
+  .hero-inner { grid-template-columns: 260px 1fr; gap: 40px; align-items: center; }
   .grid { grid-template-columns: 1fr; }
 }
 
@@ -375,11 +384,19 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
   .col-head { padding-left: 12px; }
   .hero { padding-top: 32px; }
   .hero-backdrop { height: 420px; }
-  .hero-inner { grid-template-columns: 1fr; gap: 20px; }
-  .cover { width: 220px; justify-self: center; }
-  .hero-info { text-align: center; }
-  .hero h1 { margin-bottom: 18px; }
-  .lead { margin-inline: auto; font-size: 17px; }
+  /* Cover à gauche, titre et auteurs à côté, le reste dessous : les boutons restent dans le premier écran. */
+  .hero-inner {
+    grid-template-columns: 120px 1fr; gap: 0 18px; align-items: start;
+    grid-template-areas: "cover title" "cover authors" "lead lead" "reading reading" "actions actions" "stats stats";
+  }
+  .hero-info { display: contents; }
+  .cover { grid-area: cover; margin-bottom: 20px; }
+  .hero h1 { grid-area: title; align-self: end; margin: 0 0 10px; font-size: 76px; }
+  .authors { grid-area: authors; margin: 0; font-size: 14px; line-height: 1.5; }
+  .lead { grid-area: lead; margin: 0 0 22px; font-size: 17px; }
+  .reading { grid-area: reading; }
+  .hero-actions { grid-area: actions; }
+  .stats { grid-area: stats; }
   .reading { max-width: none; text-align: left; }
   .hero-actions { flex-direction: column; }
   .hero-actions .end-btn { width: 100%; height: 54px; }
