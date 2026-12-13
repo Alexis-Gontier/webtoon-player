@@ -250,7 +250,8 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
 .hero-backdrop { position: absolute; inset: 0 0 auto; height: 560px; z-index: -1; overflow: hidden; }
 .hero-backdrop img { width: 100%; height: 100%; object-fit: cover; filter: blur(48px) saturate(1.2); opacity: .5; transform: scale(1.2); }
 .hero-backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(18 18 18 / 0) 25%, var(--bg)); }
-.hero-inner { width: min(1100px, 100% - 32px); margin: 0 auto; display: grid; grid-template-columns: 280px 1fr; gap: 56px; align-items: center; }
+/* 372 px : la cover (ratio 0,69) a la hauteur du bloc de texte, de « PLAYER » aux compteurs. */
+.hero-inner { width: min(1100px, 100% - 32px); margin: 0 auto; display: grid; grid-template-columns: 372px 1fr; gap: 56px; align-items: start; }
 .cover .thumb { border-radius: 12px; }
 .cover img { width: 100%; height: auto; display: block; }
 .hero h1 { margin: 0 0 22px; font: 400 clamp(112px, 34vw, 168px)/.84 var(--display); }
@@ -363,7 +364,7 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; font: 600 13px v
 }
 
 @media (max-width: 999px) {
-  .hero-inner { grid-template-columns: 260px 1fr; gap: 40px; }
+  .hero-inner { grid-template-columns: 260px 1fr; gap: 40px; align-items: center; }
   .grid { grid-template-columns: 1fr; }
 }
 
