@@ -10,7 +10,7 @@ describe('page chapitre', () => {
   const page = html(first.n);
   it('titre, h1, fil d’Ariane', () => {
     expect(page).toContain(`<title>Player chapitre ${first.n} VF — manhwa en français, lecture EN / FR</title>`);
-    expect(page).toMatch(new RegExp(`<h1[^>]*>Chapitre ${first.n}</h1>`));
+    expect(page).toMatch(new RegExp(`<h1[^>]*>Player · Chapitre ${first.n}</h1>`));
     expect(page).toContain('aria-label="Fil d’Ariane"');
   });
   it('deux images par page, dimensions et alt', () => {
@@ -27,6 +27,14 @@ describe('page chapitre', () => {
   it('JSON-LD ComicIssue et BreadcrumbList', () => {
     expect(page).toContain('"@type":"ComicIssue"');
     expect(page).toContain('"@type":"BreadcrumbList"');
+  });
+  it('date de mise en ligne visible et dans le JSON-LD', () => {
+    expect(page).toContain(`"datePublished":"${first.date}"`);
+    expect(page).toContain(`<time datetime="${first.date}">`);
+  });
+  it('image de partage 1200 × 630 du chapitre', () => {
+    expect(page).toContain(`property="og:image" content="https://player-fr.example/og/${first.n}.jpg"`);
+    expect(page).toContain('property="og:image:height" content="630"');
   });
   it('liens de fin : premier chapitre sans précédent, dernier sans suivant', () => {
     expect(page).not.toContain('rel="prev"');

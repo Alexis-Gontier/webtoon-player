@@ -63,3 +63,6 @@ def test_write_site_creates_json_and_thumbs(tmp_path):
     assert len(data) == 2
     thumb = Image.open(root / "site/public/thumbs/225.webp")
     assert thumb.size == (400, 560)
+    assert Image.open(root / "site/public/og/225.jpg").size == (1200, 630)
+    # Hors dépôt git : date du jour, au format AAAA-MM-JJ.
+    assert len(data[0]["date"]) == 10

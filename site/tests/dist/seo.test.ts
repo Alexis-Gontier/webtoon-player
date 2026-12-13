@@ -16,8 +16,8 @@ describe('head commun (accueil)', () => {
     for (const p of ['og:title', 'og:description', 'og:url', 'og:image', 'og:type', 'og:locale'])
       expect(page).toContain(`property="${p}"`);
     expect(page).toContain('name="twitter:card" content="summary_large_image"');
-    expect(page).toContain('property="og:image" content="https://player-fr.example/cover.webp"');
-    expect(page).toContain('property="og:image:width" content="690"');
+    expect(page).toContain('property="og:image" content="https://player-fr.example/og/cover.jpg"');
+    expect(page).toContain('property="og:image:width" content="1200"');
     expect(page).toContain('name="twitter:image:alt" content="Cover du webtoon Player"');
     expect(page).toContain('content="index, follow, max-image-preview:large"');
   });

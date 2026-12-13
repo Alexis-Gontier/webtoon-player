@@ -12,7 +12,7 @@ const page = z.object({
 
 const chapters = defineCollection({
   loader: file('src/data/chapters.json'),
-  schema: z.object({ n: z.number().int().positive(), pages: z.array(page).min(1) }),
+  schema: z.object({ n: z.number().int().positive(), date: z.iso.date(), pages: z.array(page).min(1) }),
 });
 
 export const collections = { chapters };

@@ -52,7 +52,7 @@ const coverSrc = withBase(series.cover || `/thumbs/${first}.webp`);
 // Dimensions réelles de public/cover.webp (690 × 1000), sinon celles des vignettes.
 const [coverW, coverH] = series.cover ? [690, 1000] : [400, 560];
 ---
-<Base title={SITE.homeTitle} description={SITE.description} {jsonLd} image={series.cover ? withBase(series.cover) : undefined} imageAlt="Cover du webtoon Player" imageSize={series.cover ? [coverW, coverH] : undefined}>
+<Base title={SITE.homeTitle} description={SITE.description} {jsonLd} image={series.cover ? withBase('/og/cover.jpg') : undefined} imageAlt="Cover du webtoon Player">
   <section class="hero">
     <!-- Fond et cover : la cover officielle si elle est configurée, sinon le chapitre en cours (posé par le script). -->
     <div class="hero-backdrop" aria-hidden="true"><img id="backdrop" src={coverSrc} width={coverW} height={coverH} alt="" decoding="async" /></div>
