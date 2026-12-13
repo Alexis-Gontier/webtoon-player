@@ -25,4 +25,9 @@ describe('accueil, 404, robots', () => {
     expect(urls).toContain(`https://player-fr.example/chapitre/${chapters[0].n}/`);
     expect(urls).not.toContain('404');
   });
+  it('lastmod : date du chapitre, celle du dernier pour l’accueil', () => {
+    const urls = read('sitemap-0.xml');
+    expect(urls).toContain(`<loc>https://player-fr.example/chapitre/${chapters[0].n}/</loc><lastmod>${chapters[0].date}`);
+    expect(urls).toMatch(new RegExp(`<loc>https://player-fr.example/</loc><lastmod>${chapters.at(-1).date}`));
+  });
 });

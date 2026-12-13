@@ -16,7 +16,9 @@ export async function getStaticPaths() {
 
 interface Props { chapter: Chapter; prev: number | null; next: number | null }
 const { chapter, prev, next } = Astro.props;
-const { n, pages } = chapter;
+const { n, pages, date } = chapter;
+// Date de mise en ligne (make_viewer.py : premier commit du chapitre), affichée et dans le JSON-LD.
+const dateLabel = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
 const total = pages.length;
 const site = Astro.site!;
 // Premières pages du chapitre suivant, préchargées par le lecteur.
@@ -38,6 +40,7 @@ const jsonLd = [
     inLanguage: 'fr',
     url: absolute(chapterPath(n), site),
     image: absolute(withBase(`/thumbs/${n}.webp`), site),
+    datePublished: date,
     author: SITE.series.authors.map(a => ({ '@type': 'Person', name: a.name })),
     isPartOf: {
       '@type': 'ComicSeries', name: SITE.series.title, alternateName: SITE.series.originalTitle, url: absolute(withBase('/'), site),
@@ -56,7 +59,7 @@ const jsonLd = [
 <Base
   title={`Player chapitre ${n} VF — manhwa en français, lecture EN / FR`}
   description={`Lire le chapitre ${n} de Player (${SITE.series.originalTitle}), le manhwa d’Oh Hyeon-jun, en VF : ${total} pages en français, seules ou à côté de la version anglaise.`}
-  image={withBase(`/thumbs/${n}.webp`)}
+  image={withBase(`/og/${n}.jpg`)}
   imageAlt={`Player, chapitre ${n}`}
   type="article"
   {jsonLd}
@@ -66,9 +69,10 @@ const jsonLd = [
   <nav class="crumbs" aria-label="Fil d’Ariane"><a href={withBase('/')}>Accueil</a> › <span aria-current="page">Chapitre {n}</span></nav>
   <section class="title-card">
     <div class="tag">// CHAPITRE</div>
-    <h1>Chapitre {n}</h1>
+    <h1>Player · Chapitre {n}</h1>
     <div class="meta">
       <span><b>{total}</b> pages</span>
+      <span>Mis en ligne le <time datetime={date}>{dateLabel}</time></span>
       <span class="view-label" data-for="en">Anglais seul</span>
       <span class="view-label" data-for="both">Anglais · Français</span>
       <span class="view-label" data-for="fr">Français seul</span>

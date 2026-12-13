@@ -1,17 +1,33 @@
 """Génère les données du site de lecture (dossier site/) :
-site/src/data/chapters.json et les vignettes site/public/thumbs/N.webp.
+site/src/data/chapters.json, les vignettes site/public/thumbs/N.webp et les images de partage
+site/public/og/N.jpg (1200 × 630, plus cover.jpg pour l'accueil).
 
 Usage : python scripts/make_viewer.py, puis `pnpm run build` dans site/.
 À relancer après chaque rendu pour mettre à jour la liste des chapitres.
 """
 
 import json
+import subprocess
+from datetime import date
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 THUMB_SIZE = (400, 560)
+OG_SIZE = (1200, 630)
+
+
+def added_date(root, n):
+    """Date de mise en ligne : premier commit des copies web du chapitre, sinon aujourd'hui (pas encore commité)."""
+    try:
+        out = subprocess.run(
+            ["git", "log", "--diff-filter=A", "--format=%as", "--", f"chapters_web/fr/chapter-{n}"],
+            cwd=root, capture_output=True, text=True, check=True,
+        ).stdout.split()
+    except (OSError, subprocess.CalledProcessError):
+        out = []
+    return out[-1] if out else date.today().isoformat()
 
 
 def chapter_data(root=ROOT):
@@ -31,13 +47,14 @@ def chapter_data(root=ROOT):
                 "w": width,
                 "h": height,
             })
-        chapters.append({"name": fr_dir.name.split("-")[1], "pages": pages})
+        n = fr_dir.name.split("-")[1]
+        chapters.append({"name": n, "pages": pages, "date": added_date(root, n)})
     return chapters
 
 
 def site_data(chapters):
     # Format de la collection Astro : un id texte par entrée (file() loader).
-    return [{"id": c["name"], "n": int(c["name"]), "pages": c["pages"]} for c in chapters if c["pages"]]
+    return [{"id": c["name"], "n": int(c["name"]), "date": c["date"], "pages": c["pages"]} for c in chapters if c["pages"]]
 
 
 def best_window(sources):
@@ -71,6 +88,22 @@ def make_thumb(sources, dest):
         crop.resize(THUMB_SIZE, Image.LANCZOS).save(dest, "WEBP", quality=80)
 
 
+def make_og(src, dest):
+    """Image de partage 1200 × 630 : l'image entière au centre, sur un fond flou et assombri d'elle-même."""
+    if dest.exists() and dest.stat().st_mtime >= src.stat().st_mtime:
+        return
+    with Image.open(src) as im:
+        im = im.convert("RGB")
+        scale = max(OG_SIZE[0] / im.width, OG_SIZE[1] / im.height)
+        bg = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+        left, top = (bg.width - OG_SIZE[0]) // 2, (bg.height - OG_SIZE[1]) // 2
+        bg = bg.crop((left, top, left + OG_SIZE[0], top + OG_SIZE[1])).filter(ImageFilter.GaussianBlur(24))
+        bg = ImageEnhance.Brightness(bg).enhance(0.45)
+        fg = im.resize((round(im.width * OG_SIZE[1] / im.height), OG_SIZE[1]), Image.LANCZOS)
+        bg.paste(fg, ((OG_SIZE[0] - fg.width) // 2, 0))
+        bg.save(dest, "JPEG", quality=85, optimize=True)
+
+
 def write_site(root, chapters):
     data = site_data(chapters)
     out = root / "site" / "src" / "data" / "chapters.json"
@@ -83,6 +116,13 @@ def write_site(root, chapters):
         # Pages 2 à 4 : la première est souvent un crédit ou une bannière.
         candidates = c["pages"][1:4] or c["pages"][:1]
         make_thumb([root / p["fr"] for p in candidates], thumbs / f"{c['n']}.webp")
+    og = root / "site" / "public" / "og"
+    og.mkdir(parents=True, exist_ok=True)
+    for c in data:
+        make_og(thumbs / f"{c['n']}.webp", og / f"{c['n']}.jpg")
+    cover = root / "site" / "public" / "cover.webp"
+    if cover.exists():
+        make_og(cover, og / "cover.jpg")
 
 
 def main():
